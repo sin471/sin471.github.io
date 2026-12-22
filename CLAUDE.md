@@ -6,7 +6,6 @@
 ## コマンド
 
 - `npm run build`: Velite と Astro のビルド。出力は `dist/`
-- `npm run test:visual`: Playwright のスクリーンショット (事前に build が必要)
 
 ## 構成
 
