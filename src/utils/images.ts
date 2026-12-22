@@ -16,3 +16,20 @@ export function resolveImage(src: string): ImageMetadata | string {
   if (!mod) throw new Error(`Image not found in src/assets/images: ${src}`);
   return mod.default;
 }
+
+/**
+ * スキルのアイコン（devicon, MIT）。CDN に頼らず src/assets/images/skills から配信する。
+ * 追加するときは https://github.com/devicons/devicon の `<名前>-original.svg` を `<名前>.svg` で置く。
+ * linux だけは元の SVG が 190KB あるため、192px の WebP にしている。
+ */
+const skillIcons = import.meta.glob<string>('/src/assets/images/skills/*.{svg,webp}', {
+  eager: true,
+  query: '?url',
+  import: 'default',
+});
+
+/** 見つからないアイコンは linux で代替する */
+export function resolveSkillIcon(icon: string): string {
+  const dir = '/src/assets/images/skills';
+  return skillIcons[`${dir}/${icon}.svg`] ?? skillIcons[`${dir}/${icon}.webp`] ?? skillIcons[`${dir}/linux.webp`];
+}
