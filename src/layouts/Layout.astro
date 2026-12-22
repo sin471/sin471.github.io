@@ -2,6 +2,7 @@
 import '../styles/global.css';
 import Header from '@/components/layout/Header.astro';
 import BubbleBackground from '@/components/layout/BubbleBackground.astro';
+import EelTopButton from '@/components/ui/EelTopButton.astro';
 
 interface Props {
   title?: string;
@@ -44,5 +45,7 @@ const pathname = Astro.url.pathname;
         <slot />
       </div>
     </Header>
+    <!-- トップページはスクロールしないので不要 -->
+    {pathname !== '/' && <EelTopButton />}
   </body>
 </html>

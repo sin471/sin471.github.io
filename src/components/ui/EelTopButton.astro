@@ -1,0 +1,152 @@
+---
+// 「トップに戻る」ボタン。押すとウナギが画面の上へ登っていく（ウナギ上り）
+// 形と泳ぎの波は src/scripts/ocean/eel.ts を参照
+import { EEL_VIEW, eelShape } from '@/scripts/ocean/eel'
+
+const eel = eelShape(0)
+---
+
+<button type="button" id="eel-top" class="eel-top" aria-label="トップに戻る" title="トップに戻る">
+  <svg viewBox={`0 0 ${EEL_VIEW.w} ${EEL_VIEW.h}`} aria-hidden="true">
+    <path class="eel-fin" d={eel.fin} />
+    <path class="eel-pectorals" d={eel.pectorals} />
+    <path class="eel-body" d={eel.body} />
+    {eel.eyes.map(([x, y]) => <circle class="eel-eye" cx={x} cy={y} r="1.5" />)}
+  </svg>
+</button>
+
+<style>
+  .eel-top {
+    --eel-ink: var(--color-primary);
+    position: fixed;
+    right: 0.75rem;
+    bottom: 1rem;
+    z-index: 40;
+    width: 2.75rem;
+    cursor: pointer;
+    border-radius: 999px;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(2rem);
+    transition: opacity 0.35s ease, transform 0.35s ease, visibility 0.35s;
+  }
+  .eel-top.is-visible { opacity: 1; visibility: visible; transform: none; }
+  .eel-top:focus-visible { outline: 2px solid var(--color-base-content); outline-offset: 4px; }
+
+  svg { display: block; width: 100%; height: auto; overflow: visible; transition: transform 0.25s ease; }
+  .eel-top:hover svg { transform: translateY(-6px); }
+
+  /* 下の文章が透けないよう、薄い水色も不透明で塗る */
+  .eel-body, .eel-pectorals {
+    fill: color-mix(in oklch, var(--eel-ink) 22%, var(--color-base-100));
+    stroke: var(--eel-ink);
+    stroke-width: 2;
+    stroke-linejoin: round;
+  }
+  .eel-fin { fill: color-mix(in oklch, var(--eel-ink) 60%, var(--color-base-100)); }
+  .eel-eye { fill: color-mix(in oklch, var(--eel-ink) 30%, var(--color-base-content)); }
+  :global(html.deep-sea) svg { filter: drop-shadow(0 0 4px var(--eel-ink)); }
+
+  @media (min-width: 768px) {
+    .eel-top { right: 2rem; bottom: 2rem; width: 3.5rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .eel-top, svg { transition: none; }
+    .eel-top:hover svg { transform: none; }
+  }
+  @media print {
+    .eel-top { display: none; }
+  }
+</style>
+
+<script>
+  import { eelShape } from '@/scripts/ocean/eel'
+  import { emitBubbles, prefersReducedMotion } from '@/scripts/ocean/shared'
+
+  const button = document.getElementById('eel-top')
+  const svg = button?.querySelector('svg')
+
+  if (button && svg) {
+    const fin = svg.querySelector('.eel-fin')!
+    const pectorals = svg.querySelector('.eel-pectorals')!
+    const body = svg.querySelector('.eel-body')!
+    const eyes = svg.querySelectorAll('.eel-eye')
+
+    let visible = false
+    let climbing = false
+    let raf = 0
+    let last = 0
+    let phase = 0
+    let speed = 0
+
+    const frame = (now: number) => {
+      const dt = Math.min(0.05, (now - last) / 1000)
+      last = now
+      // 普段はゆったり、ホバーで少し速く、登るときは力強く泳ぐ
+      const target = climbing ? 16 : button.matches(':hover') ? 6 : 2.4
+      speed += (target - speed) * Math.min(1, dt * 6)
+      phase = (phase + speed * dt) % (Math.PI * 2)
+
+      const shape = eelShape(phase)
+      fin.setAttribute('d', shape.fin)
+      pectorals.setAttribute('d', shape.pectorals)
+      body.setAttribute('d', shape.body)
+      shape.eyes.forEach(([x, y], i) => {
+        eyes[i].setAttribute('cx', x.toFixed(2))
+        eyes[i].setAttribute('cy', y.toFixed(2))
+      })
+      raf = visible ? requestAnimationFrame(frame) : 0
+    }
+
+    const update = () => {
+      // 登っている途中で最上部に着いても、泳ぎきるまでは消さない
+      visible = climbing || window.scrollY > window.innerHeight * 0.4
+      button.classList.toggle('is-visible', visible)
+      if (visible && !raf && !prefersReducedMotion()) {
+        last = performance.now()
+        raf = requestAnimationFrame(frame)
+      }
+    }
+
+    button.addEventListener('click', () => {
+      if (prefersReducedMotion()) {
+        window.scrollTo({ top: 0, behavior: 'instant' })
+        return
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+      if (climbing) return
+      climbing = true
+
+      const r = button.getBoundingClientRect()
+      emitBubbles(Array.from({ length: 5 }, () => ({
+        x: r.left + Math.random() * r.width,
+        y: r.bottom - Math.random() * r.height * 0.4,
+        r: 3 + Math.random() * 4,
+      })))
+
+      // 少し沈んで勢いをつけてから、画面の上へ抜ける
+      const climb = svg.animate(
+        [
+          { transform: 'translateY(0)', easing: 'ease-out' },
+          { transform: 'translateY(10px)', offset: 0.15, easing: 'cubic-bezier(0.5, 0, 0.8, 0.6)' },
+          { transform: `translateY(${-(r.bottom + 20)}px)` },
+        ],
+        { duration: 1100, fill: 'forwards' },
+      )
+      climb.onfinish = () => {
+        climbing = false
+        // 画面外にいるうちにボタンを隠し、次に現れるときは下から入り直す
+        button.style.transition = 'none'
+        button.classList.remove('is-visible')
+        climb.cancel()
+        void button.offsetWidth
+        button.style.transition = ''
+        update()
+      }
+    })
+
+    window.addEventListener('scroll', update, { passive: true })
+    window.addEventListener('resize', update)
+    update()
+  }
+</script>
