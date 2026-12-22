@@ -28,6 +28,9 @@ type Ring = { x: number; y: number; r: number; life: number; max: number }
 type Spark = { x: number; y: number; vx: number; vy: number; life: number; max: number; r: number; hue: number }
 
 const MAX_BUBBLES = 160
+/** 深海モードの光彩の広がり（shadowBlur） */
+const GLOW_BLUR = 8
+const bubbleFill = { r: 226, g: 240, b: 248 }
 
 export function startBubbleField(canvas: HTMLCanvasElement) {
   const ctx = canvas.getContext('2d')
@@ -45,20 +48,25 @@ export function startBubbleField(canvas: HTMLCanvasElement) {
 
   const pointer = { x: -9999, y: -9999, vx: 0, vy: 0, t: 0, active: false }
 
+  // 発光する泡のスプライト（半径 0.25px 刻み）。shadowBlur を毎フレーム計算しないためのキャッシュ
+  const glowSprites = new Map<number, HTMLCanvasElement>()
+
   /* ---------- セットアップ ---------- */
 
   function resize() {
+    const prevDpr = dpr
     dpr = Math.min(window.devicePixelRatio || 1, 2)
     W = window.innerWidth
     H = window.innerHeight
     canvas.width = Math.round(W * dpr)
     canvas.height = Math.round(H * dpr)
+    if (dpr !== prevDpr) glowSprites.clear()
     canvas.style.width = `${W}px`
     canvas.style.height = `${H}px`
   }
   resize()
   window.addEventListener('resize', resize)
-  window.addEventListener(OCEAN_THEME, () => { palette = readPalette() })
+  window.addEventListener(OCEAN_THEME, () => { palette = readPalette(); glowSprites.clear() })
 
   function makeBubble(x: number, y: number, r: number, vx = 0, vy = 0): Bubble {
     return {
@@ -288,15 +296,44 @@ export function startBubbleField(canvas: HTMLCanvasElement) {
 
   /* ---------- 描画 ---------- */
 
+  /** 光る泡を shadowBlur 込みで一度だけ描いておく（shadowBlur は変形の影響を受けないデバイス px 単位） */
+  function glowSprite(radius: number) {
+    let sprite = glowSprites.get(radius)
+    if (!sprite) {
+      const half = Math.ceil((radius + 1) * dpr) + GLOW_BLUR * 2
+      sprite = document.createElement('canvas')
+      sprite.width = sprite.height = half * 2
+      const g = sprite.getContext('2d')!
+      g.setTransform(dpr, 0, 0, dpr, half, half)
+      g.shadowColor = rgba(palette.primary, 0.9)
+      g.shadowBlur = GLOW_BLUR
+      g.fillStyle = rgba(bubbleFill, 0.12)
+      g.strokeStyle = rgba(palette.primary, 0.85)
+      g.lineWidth = 1.5
+      g.beginPath()
+      g.arc(0, 0, radius, 0, Math.PI * 2)
+      g.fill()
+      g.stroke()
+      glowSprites.set(radius, sprite)
+    }
+    return sprite
+  }
+
   function drawBubble(b: Bubble) {
     // 元の CSS 泡と同じ、細い輪郭＋淡い塗りのシンプルな丸
-    const { primary, deep } = palette
     const r = b.r * (0.3 + 0.7 * easeOutBack(b.grow))
     const jiggle = Math.sin(b.age * b.wobbleFreq * 3 + b.phase) * (b.r > 7 ? 0.05 : 0.02)
+    if (palette.deep) {
+      const radius = Math.max(0.25, Math.round(r * 4) / 4)
+      const sprite = glowSprite(radius)
+      const size = (sprite.width / dpr) * (r / radius)
+      const w = size * (1 + jiggle), h = size * (1 - jiggle)
+      ctx!.drawImage(sprite, b.x - w / 2, b.y - h / 2, w, h)
+      return
+    }
     ctx!.save()
-    if (deep) { ctx!.shadowColor = rgba(primary, 0.9); ctx!.shadowBlur = 8 }
-    ctx!.fillStyle = rgba(bubbleFill, deep ? 0.12 : 0.25)
-    ctx!.strokeStyle = rgba(bubbleEdge(), deep ? 0.85 : 0.55)
+    ctx!.fillStyle = rgba(bubbleFill, 0.25)
+    ctx!.strokeStyle = rgba(mix(palette.primary, { r: 60, g: 130, b: 170 }, 0.3), 0.55)
     ctx!.lineWidth = 1.5
     ctx!.beginPath()
     ctx!.ellipse(b.x, b.y, r * (1 + jiggle), r * (1 - jiggle), 0, 0, Math.PI * 2)
@@ -304,9 +341,6 @@ export function startBubbleField(canvas: HTMLCanvasElement) {
     ctx!.stroke()
     ctx!.restore()
   }
-
-  const bubbleFill = { r: 226, g: 240, b: 248 }
-  const bubbleEdge = () => palette.deep ? palette.primary : mix(palette.primary, { r: 60, g: 130, b: 170 }, 0.3)
 
   function draw() {
     ctx!.setTransform(dpr, 0, 0, dpr, 0, 0)

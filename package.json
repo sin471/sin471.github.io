@@ -12,6 +12,7 @@
     "test:coverage": "vitest run --coverage"
   },
   "dependencies": {
+    "@fontsource-variable/geist-mono": "^5.3.1",
     "@tailwindcss/vite": "^4.2.2",
     "astro": "^6.1.1",
     "daisyui": "^5.5.19",

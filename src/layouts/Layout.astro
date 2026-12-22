@@ -1,5 +1,7 @@
 ---
+import '@fontsource-variable/geist-mono';
 import '../styles/global.css';
+import '../styles/icons.css';
 import Header from '@/components/layout/Header.astro';
 import BubbleBackground from '@/components/layout/BubbleBackground.astro';
 import EelTopButton from '@/components/ui/EelTopButton.astro';
@@ -31,12 +33,6 @@ const pathname = Astro.url.pathname;
     <link rel="icon" href="/favicon.ico" />
     <!-- 深海モード（イースターエッグ）をページ遷移後も維持。描画前に適用してちらつきを防ぐ -->
     <script is:inline>try{if(sessionStorage.getItem('sin471:deep-sea')==='1')document.documentElement.classList.add('deep-sea')}catch(e){}</script>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@100..900&family=Material+Symbols+Outlined&display=swap"
-      rel="stylesheet"
-    />
   </head>
   <body class="min-h-screen bg-base-200 text-base-content font-mono antialiased selection:bg-primary">
     <BubbleBackground />
