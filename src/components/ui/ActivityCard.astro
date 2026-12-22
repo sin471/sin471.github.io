@@ -8,12 +8,14 @@ interface Props {
 }
 const { activity } = Astro.props;
 const isAtCoder = activity.title === "AtCoder Rating";
+// 透過の線画は WebP（既定）より減色 PNG の方が、同じ画質で半分以下の容量になる
+const imageFormat = isAtCoder ? { format: 'png', quality: 80 } as const : {};
 ---
 
 <div class="card bg-base-100 border border-base-300 shadow-sm hover:shadow-md hover:border-neutral transition-all">
   {activity.imageUrl && (
     <figure class="overflow-hidden h-48 bg-base-200">
-      <Image src={resolveImage(activity.imageUrl)} alt={activity.title} width={800} class="w-full h-full object-cover" />
+      <Image src={resolveImage(activity.imageUrl)} alt={activity.title} width={800} {...imageFormat} class="w-full h-full object-cover" />
     </figure>
   )}
 
