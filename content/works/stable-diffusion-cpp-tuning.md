@@ -1,5 +1,5 @@
 ---
-title: RX 570での画像生成を高速化
+title: stable-diffusion.cpp（RX 570向けフォーク）
 techStack:
   - C++
   - Vulkan
