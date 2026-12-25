@@ -1,16 +1,14 @@
 ---
-title: stable-diffusion.cpp RX 570チューニング
-tags:
-  - Inference
+title: stable-diffusion.cpp チューニング
 techStack:
   - C++
   - Vulkan
   - ggml
   - RX 570
 githubUrl: https://github.com/sin471/stable-diffusion.cpp/tree/tuning
+imageUrl: /images/stable-diffusion-cpp-tuning.svg
 order: -1
 ---
 
-- 旧世代GPU（AMD RX 570 / Polaris）向けに、stable-diffusion.cppとggmlのVulkan推論を最適化するフォーク
-- 同一条件の比較でAnima 1.51倍・SDXL 1.41倍の高速化を実測し、出力がビット単位で一致することも検証
-- 速度だけでなく、LPIPS・CLIP類似度と目視による品質ゲートを通った変更だけを採用
+- 旧世代GPU（RX 570）向けに画像生成推論を最適化するフォーク
+- 同一条件でAnima 1.51倍・SDXL 1.41倍の高速化を実測
