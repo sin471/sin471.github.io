@@ -3,7 +3,7 @@ accounts:
   - name: GitHub
     url: https://github.com/sin471
     icon: github
-  - name: X (Twitter)
+  - name: X
     url: https://x.com/sin471
     icon: x
   - name: Qiita

@@ -4,14 +4,16 @@ interface Props {
   title: string;
   color?: 'blue' | 'green' | 'yellow' | 'slate' | 'indigo';
   border?: boolean;
+  level?: 1 | 2;
 }
 
-const { icon, title, border = false } = Astro.props;
+const { icon, title, border = false, level = 2 } = Astro.props;
 
+const Heading = `h${level}` as const;
 const borderClass = border ? 'pb-2 border-b border-base-300' : '';
 ---
 
-<h2 class={`text-sm font-bold tracking-[0.3em] text-base-content uppercase mb-8 flex items-center gap-2 ${borderClass}`}>
-  <span class="material-symbols-outlined leading-none">{icon}</span>
+<Heading class={`text-sm font-semibold text-base-content mb-8 flex items-center gap-2 ${borderClass}`}>
+  <span class="material-symbols-outlined leading-none" aria-hidden="true">{icon}</span>
   {title}
-</h2>
+</Heading>
