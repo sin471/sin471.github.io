@@ -15,9 +15,19 @@ publish_mode: editorial_workflow
 
 site_url: https://sin471.github.io
 
-# このコレクションでは画像を扱わないが、CMS の設定として指定しておく
-media_folder: public/uploads
-public_folder: /uploads
+# 画像はサイト側で src/assets/images から読む（src/utils/images.ts）
+media_folder: src/assets/images
+public_folder: /images
+
+# アップロードする写真は縮小して WebP にする
+media_libraries:
+  default:
+    config:
+      slugify_filename: true
+      transformations:
+        raster_image:
+          format: webp
+          width: 1600
 
 output:
   omit_empty_optional_fields: true
@@ -61,3 +71,180 @@ collections:
       - { name: presentationType, label: 発表形式, widget: string, required: false }
       - { name: url, label: URL, widget: string, required: false }
       - { name: award, label: 受賞, widget: string, required: false }
+
+  - name: works
+    label: 制作物
+    label_singular: 制作物
+    folder: content/works
+    create: true
+    extension: md
+    format: yaml-frontmatter
+    identifier_field: title
+    summary: '{{title}}'
+    slug:
+      editable: [create]
+      hint: ファイル名になります。半角の小文字英数字とハイフンで入力します（例 voice-eval）
+      pattern: ['^[a-z0-9]+(-[a-z0-9]+)*$', 半角の小文字英数字とハイフンで入力してください]
+    fields:
+      - { name: title, label: タイトル, widget: string }
+      - { name: tags, label: タグ, widget: list, required: false }
+      - { name: techStack, label: 使用技術, widget: list }
+      - { name: githubUrl, label: GitHub の URL, widget: string, required: false }
+      - { name: imageUrl, label: 画像, widget: image, required: false, choose_url: false, accept: 'image/png,image/jpeg,image/webp,image/svg+xml' }
+      - { name: order, label: 表示順, widget: number, value_type: int, default: 0, hint: 小さいほど上に表示します }
+      - { name: body, label: 説明, widget: text, hint: 1行に1項目、行頭に「- 」を付けます }
+
+  - name: activities
+    label: 活動
+    label_singular: 活動
+    folder: content/activities
+    create: true
+    extension: md
+    format: yaml-frontmatter
+    identifier_field: title
+    summary: '{{title}}'
+    slug:
+      editable: [create]
+      hint: ファイル名になります。半角の小文字英数字とハイフンで入力します（例 robodragons）
+      pattern: ['^[a-z0-9]+(-[a-z0-9]+)*$', 半角の小文字英数字とハイフンで入力してください]
+    fields:
+      - { name: title, label: タイトル, widget: string, hint: 「AtCoder Rating」だけはレーティングのバッジを表示します }
+      - { name: subtitle, label: サブタイトル, widget: string, required: false }
+      - { name: highlight, label: 強調, widget: boolean, required: false, hint: 現在は表示に使っていません }
+      - { name: highlightColor, label: 強調色, widget: string, required: false, hint: 現在は表示に使っていません }
+      - { name: imageUrl, label: 画像, widget: image, required: false, choose_url: false, accept: 'image/png,image/jpeg,image/webp,image/svg+xml' }
+      - { name: externalUrl, label: リンク先の URL, widget: string, required: false }
+      - { name: order, label: 表示順, widget: number, value_type: int, default: 0, hint: 小さいほど上に表示します }
+      - { name: body, label: 説明, widget: text, hint: 1行に1項目、行頭に「- 」を付けます }
+
+  - name: skills
+    label: スキル
+    label_singular: スキル
+    folder: content/skills
+    create: true
+    extension: md
+    format: yaml-frontmatter
+    identifier_field: name
+    summary: '{{name}}'
+    slug:
+      editable: [create]
+      hint: ファイル名になります。半角の小文字英数字とハイフンで入力します（例 python）
+      pattern: ['^[a-z0-9]+(-[a-z0-9]+)*$', 半角の小文字英数字とハイフンで入力してください]
+    fields:
+      - { name: name, label: 名前, widget: string }
+      - name: icon
+        label: アイコン
+        widget: select
+        hint: 種類を増やすときは src/assets/images/skills に画像を追加します
+        options: [cplusplus, docker, github, java, linux, matlab, python, typescript]
+      - name: level
+        label: レベル
+        widget: select
+        options:
+          - { label: '1', value: 1 }
+          - { label: '2', value: 2 }
+          - { label: '3', value: 3 }
+      - { name: years, label: 経験年数, widget: string, hint: 例 2years }
+      - { name: body, label: 関連技術, widget: text }
+
+  - name: achievements
+    label: 受賞
+    label_singular: 受賞
+    folder: content/achievements
+    create: true
+    extension: md
+    format: yaml-frontmatter
+    identifier_field: title
+    summary: '{{date}} {{title}}'
+    slug:
+      editable: [create]
+      hint: ファイル名になります。半角の小文字英数字とハイフンで入力します（例 yans2026-hackathon）
+      pattern: ['^[a-z0-9]+(-[a-z0-9]+)*$', 半角の小文字英数字とハイフンで入力してください]
+    fields:
+      - { name: title, label: タイトル, widget: string }
+      - name: date
+        label: 年月
+        widget: string
+        required: false
+        hint: 例 2026/08。新しい順に並びます
+        pattern: ['^\d{4}/(0[1-9]|1[0-2])$', 2026/08 の形式で入力してください]
+      - { name: url, label: URL, widget: string, required: false }
+      - { name: research, label: Research ページにも表示, widget: boolean, required: false }
+      - { name: order, label: 表示順, widget: number, value_type: int, default: 0, hint: 受賞は年月の順に並ぶため、現在は使っていません }
+      - { name: body, label: 説明, widget: text }
+
+  - name: scholarships
+    label: 奨学金
+    label_singular: 奨学金
+    folder: content/scholarships
+    create: true
+    extension: md
+    format: yaml-frontmatter
+    identifier_field: title
+    summary: '{{period}} {{title}}'
+    slug:
+      editable: [create]
+      hint: ファイル名になります。半角の小文字英数字とハイフンで入力します（例 keyence）
+      pattern: ['^[a-z0-9]+(-[a-z0-9]+)*$', 半角の小文字英数字とハイフンで入力してください]
+    fields:
+      - { name: title, label: 名称, widget: string }
+      - { name: period, label: 期間, widget: string, hint: 例 2026年度 }
+      - { name: amount, label: 金額, widget: string, required: false }
+      - { name: url, label: URL, widget: string, required: false }
+      - { name: order, label: 表示順, widget: number, value_type: int, default: 0, hint: 小さいほど上に表示します }
+      - { name: body, label: 説明, widget: text, required: false }
+
+  - name: site
+    label: プロフィールなど
+    format: yaml-frontmatter
+    files:
+      - name: profile
+        label: 自己紹介
+        file: content/profile.md
+        fields:
+          - name: name
+            label: 名前
+            widget: object
+            fields:
+              - { name: ja, label: 日本語, widget: string, hint: 業績の著者名がこれと完全に一致すると強調されます }
+              - { name: en, label: 英語, widget: string }
+          - { name: body, label: 自己紹介文, widget: text, hint: Markdown で書けます。段落は空行で区切ります }
+      - name: career
+        label: 経歴
+        file: content/career.md
+        fields:
+          - name: career
+            label: 経歴
+            widget: list
+            summary: '{{fields.period}} {{fields.institution}}'
+            fields:
+              - { name: period, label: 期間, widget: string }
+              - { name: institution, label: 所属, widget: string }
+              - { name: description, label: 補足, widget: string, required: false }
+      - name: research
+        label: 研究分野
+        file: content/research.md
+        fields:
+          - { name: fields, label: 研究分野（専門）, widget: list }
+          - { name: interests, label: 関心分野, widget: list, required: false }
+      - name: certifications
+        label: 資格
+        file: content/certifications.md
+        fields:
+          - name: certifications
+            label: 資格
+            widget: list
+            fields:
+              - { name: name, label: 名称, widget: string }
+      - name: accounts
+        label: アカウントへのリンク
+        file: content/accounts.md
+        fields:
+          - name: accounts
+            label: アカウント
+            widget: list
+            summary: '{{fields.name}}'
+            fields:
+              - { name: name, label: 表示名, widget: string }
+              - { name: url, label: URL, widget: string }
+              - { name: icon, label: アイコン, widget: select, options: [github, x, qiita, atcoder, atcoder-black] }

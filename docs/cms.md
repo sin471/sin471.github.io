@@ -1,11 +1,19 @@
-# CMS（Sveltia CMS、業績のみ）
+# CMS（Sveltia CMS）
 
-`https://sin471.github.io/admin/` で業績を編集する。
+`https://sin471.github.io/admin/` で `content/` の内容を編集する。
 
 編集して保存 → 下書きの PR → Vercel のプレビューで確認 → CMS で公開（`main` にマージ）→ GitHub Actions で本番に反映
 
 - 公開リポジトリなので、下書きの PR は誰でも読める。未発表の内容は入力しない。
 - 秘密の値（`ADMIN_SECRET` など）はリポジトリに書かない。
+
+## 編集できる内容
+
+業績、制作物、活動、スキル、受賞、奨学金、自己紹介、経歴、研究分野、資格、アカウントへのリンク。
+
+- 画像は `src/assets/images` に保存される。アップロードすると幅 1600px 以下の WebP になる。
+- スキルとアカウントのアイコンの種類を増やすときは、画像やコードの追加が必要。
+- 項目を増やすときは `velite.config.ts` と `public/admin/config.yml` の両方を直す。
 
 ## セットアップ
 
@@ -85,4 +93,4 @@ CMS の「Administration」> Domains が `sin471.github.io` だけであるこ�
 5. デプロイボタンで作られた設定用リポジトリを削除する。
 6. 「Allow auto-merge」を無効に戻す。
 
-業績のデータは `content/publications/` の Markdown のままなので、移行作業は不要。
+データは `content/` の Markdown のままなので、移行作業は不要。

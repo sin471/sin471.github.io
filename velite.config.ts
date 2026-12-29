@@ -168,7 +168,7 @@ const career = defineCollection({
       s.object({
         period: s.string(),
         institution: s.string(),
-        description: s.string(),
+        description: s.string().default(''),
       })
     ),
   }),
