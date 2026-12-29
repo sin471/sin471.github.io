@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "velite --watch & astro dev",
-    "build": "velite && astro build",
+    "build": "velite --strict && astro build",
     "preview": "astro preview",
     "lint": "eslint",
     "test": "vitest run",
