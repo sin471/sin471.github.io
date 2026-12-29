@@ -1,0 +1,63 @@
+# 項目の型と必須・任意は velite.config.ts に合わせる（片方を変えたら両方直す）
+
+backend:
+  name: github
+  repo: sin471/sin471.github.io
+  branch: main
+  auth_type: additions
+  # Sveltia CMS Additions の Worker URL
+  base_url: https://sveltia-cms-additions.sin471.workers.dev
+  squash_merges: true
+  preview_context: Vercel
+
+# 保存した内容は PR になり、公開するまで main に入らない
+publish_mode: editorial_workflow
+
+site_url: https://sin471.github.io
+
+# このコレクションでは画像を扱わないが、CMS の設定として指定しておく
+media_folder: public/uploads
+public_folder: /uploads
+
+output:
+  omit_empty_optional_fields: true
+
+collections:
+  - name: publications
+    label: 業績
+    label_singular: 業績
+    folder: content/publications
+    create: true
+    extension: md
+    format: yaml-frontmatter
+    identifier_field: title
+    summary: '{{date}} {{title}}'
+    sortable_fields:
+      fields: [date, title]
+      default: { field: date, direction: descending }
+    slug:
+      editable: true
+      hint: ファイル名になります。半角の小文字英数字とハイフンで入力します（例 yans2026）
+      pattern: ['^[a-z0-9]+(-[a-z0-9]+)*$', 半角の小文字英数字とハイフンで入力してください]
+    fields:
+      - { name: title, label: タイトル, widget: string }
+      - { name: authors, label: 著者, widget: list, hint: 発表順に入力します }
+      - { name: venue, label: 発表先, widget: string }
+      - name: category
+        label: 分類
+        widget: select
+        options:
+          - { label: 論文誌, value: journal }
+          - { label: 国際会議, value: international }
+          - { label: 国内会議, value: domestic }
+          - { label: その他, value: other }
+      - { name: refereed, label: 査読あり, widget: boolean, default: false }
+      - name: date
+        label: 年月
+        widget: string
+        hint: 例 2026/08
+        pattern: ['^\d{4}/(0[1-9]|1[0-2])$', 2026/08 の形式で入力してください]
+      - { name: paperId, label: 発表番号, widget: string, required: false }
+      - { name: presentationType, label: 発表形式, widget: string, required: false }
+      - { name: url, label: URL, widget: string, required: false }
+      - { name: award, label: 受賞, widget: string, required: false }
