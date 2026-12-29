@@ -12,7 +12,7 @@ const isAtCoder = activity.title === "AtCoder Rating";
 const imageFormat = isAtCoder ? { format: 'png', quality: 80 } as const : {};
 ---
 
-<div class="card bg-base-100 border border-base-300 shadow-sm hover:shadow-md hover:border-neutral transition-all">
+<div class:list={['card bg-base-100 border border-base-300 shadow-sm', activity.externalUrl && 'hover:border-neutral transition-colors']}>
   {activity.imageUrl && (
     <figure class="overflow-hidden h-48 bg-base-200">
       <Image src={resolveImage(activity.imageUrl)} alt={activity.title} width={800} {...imageFormat} class="w-full h-full object-cover" />
@@ -24,8 +24,8 @@ const imageFormat = isAtCoder ? { format: 'png', quality: 80 } as const : {};
       <h2 class="card-title text-lg">{activity.title}</h2>
       {activity.externalUrl && (
         <a href={activity.externalUrl} target="_blank" rel="noopener noreferrer"
-          class="btn btn-ghost btn-xs gap-1.5 shrink-0">
-          <span class="material-symbols-outlined text-sm leading-none">open_in_new</span>
+          class="btn btn-ghost btn-xs text-xs gap-1.5 shrink-0 relative after:absolute after:-inset-2 after:content-['']">
+          <span class="material-symbols-outlined text-sm leading-none" aria-hidden="true">open_in_new</span>
           Visit
         </a>
       )}
@@ -49,7 +49,7 @@ const imageFormat = isAtCoder ? { format: 'png', quality: 80 } as const : {};
       <ul class="space-y-1.5 text-base text-base-content">
         {activity.description.map((item) => (
           <li class="flex items-start gap-2">
-            <span class="text-accent-content mt-0.5">•</span>
+            <span class="text-base-content/40 mt-0.5">•</span>
             <span>{item}</span>
           </li>
         ))}

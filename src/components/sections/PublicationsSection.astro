@@ -13,10 +13,10 @@ if (publications.length === 0) {
   <div class="space-y-10">
     {publicationGroups.map((group) => (
       <div>
-        <h3 class="text-xs font-mono font-bold tracking-widest text-base-content/60 mb-3">{group.label}</h3>
+        <h3 class="text-xs font-mono font-semibold text-base-content/60 mb-3">{group.label}</h3>
         <div class="space-y-3">
           {group.items.map((p) => (
-            <div class="card bg-base-100 border border-base-300 shadow-sm">
+            <div class:list={['card bg-base-100 border border-base-300 shadow-sm', p.url && 'hover:border-primary transition-colors']}>
               <div class="card-body py-4 gap-2">
                 <div class="flex items-start justify-between gap-4">
                   <div class="flex-1">
@@ -27,7 +27,7 @@ if (publications.length === 0) {
                     {p.award && (
                       <p class="pl-5 mb-1">
                         <span class="inline-flex items-center gap-1 rounded-full border border-primary/60 bg-primary/20 px-3 py-0.5 text-xs font-bold text-base-content">
-                          <span class="material-symbols-outlined text-sm leading-none">emoji_events</span>
+                          <span class="material-symbols-outlined text-sm leading-none" aria-hidden="true">emoji_events</span>
                           {p.award}
                         </span>
                       </p>
@@ -48,8 +48,9 @@ if (publications.length === 0) {
                   </div>
                   {p.url && (
                     <a href={p.url} target="_blank" rel="noopener noreferrer"
-                      class="btn btn-ghost btn-xs shrink-0">
-                      <span class="material-symbols-outlined text-sm">open_in_new</span>
+                      aria-label={`${p.title} を開く`}
+ class="btn btn-ghost btn-xs shrink-0 relative after:absolute after:-inset-2 after:content-['']">
+                      <span class="material-symbols-outlined text-sm" aria-hidden="true">open_in_new</span>
                     </a>
                   )}
                 </div>

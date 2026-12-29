@@ -7,6 +7,6 @@ const filled = Math.min(3, Math.floor(level));
 const empty = 3 - filled;
 ---
 
-<span class="text-amber-400 tracking-wider">
-  {"★".repeat(filled)}<span class="opacity-40">{"☆".repeat(empty)}</span>
+<span class="text-amber-600 tracking-wider" role="img" aria-label={`3段階中${filled}`}>
+  {"★".repeat(filled)}{"☆".repeat(empty)}
 </span>

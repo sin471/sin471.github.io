@@ -41,7 +41,7 @@ function isActive(href: string): boolean {
             href={href}
             class:list={[
               'btn btn-ghost btn-lg font-mono',
-              isActive(href) && 'btn-active font-bold',
+              isActive(href) && 'btn-active',
             ]}
           >
             {label}
@@ -51,9 +51,9 @@ function isActive(href: string): boolean {
 
       <!-- mobile hamburger -->
       <div class="navbar-end md:hidden">
-        <label for="nav-drawer" class="btn btn-ghost btn-square" aria-label="メニューを開く">
-          <span class="material-symbols-outlined">menu</span>
-        </label>
+        <button type="button" id="nav-open" class="btn btn-ghost btn-square" aria-label="メニューを開く" aria-controls="nav-menu" aria-expanded="false">
+          <span class="material-symbols-outlined" aria-hidden="true">menu</span>
+        </button>
       </div>
     </header>
 
@@ -67,9 +67,8 @@ function isActive(href: string): boolean {
       type="button"
       class="drawer-overlay border-0 p-0"
       aria-label="メニューを閉じる"
-      onclick="document.getElementById('nav-drawer').checked = false"
     ></button>
-    <div class="menu bg-base-100 min-h-full w-64 p-6 flex flex-col gap-2 font-mono">
+    <div id="nav-menu" class="menu bg-base-100 min-h-full w-64 p-6 flex flex-col gap-2 font-mono">
       <a href="/" aria-label="sin471" class="btn btn-ghost justify-start font-bold tracking-widest mb-4">
         sin471
       </a>
@@ -79,7 +78,7 @@ function isActive(href: string): boolean {
           aria-label={label}
           class:list={[
             'btn btn-ghost justify-start',
-            isActive(href) && 'btn-active font-bold',
+            isActive(href) && 'btn-active',
           ]}
         >
           {label}
@@ -88,3 +87,28 @@ function isActive(href: string): boolean {
     </div>
   </div>
 </div>
+
+<script>
+  const toggle = document.getElementById('nav-drawer') as HTMLInputElement
+  const openButton = document.getElementById('nav-open')!
+  const setOpen = (open: boolean) => {
+    toggle.checked = open
+    openButton.setAttribute('aria-expanded', String(open))
+  }
+  openButton.addEventListener('click', () => {
+    setOpen(true)
+    // drawer は visibility が切り替わるまでフォーカスできないので、開ききってから移す
+    const menu = document.getElementById('nav-menu')!
+    menu.parentElement!.addEventListener(
+      'transitionend',
+      () => menu.querySelector('a')!.focus(),
+      { once: true },
+    )
+  })
+  document.querySelector('.drawer-overlay')!.addEventListener('click', () => setOpen(false))
+  window.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || !toggle.checked) return
+    setOpen(false)
+    openButton.focus()
+  })
+</script>
