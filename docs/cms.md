@@ -65,6 +65,10 @@ CMS の「Administration」> Domains が `sin471.github.io` だけであるこ�
 - **公開できない**: `Vercel` のチェックが成功しているか、「Allow auto-merge」が有効かを確認する。
 - **CMS にプレビューのリンクが出ない**: Additions の「Administration」> GitHub で、GitHub App に Checks と Deployments の読み取り権限があるか確認する。それでも出ない場合は PR の Vercel コメントから開く。
 
+## CSP
+
+`public/admin/index.html` の CSP で、`/admin/` の読み込み元と通信先を制限している。Worker の URL を変えたら `connect-src` も直す。ログインや読み込みに失敗するときは、ブラウザの開発者ツールのコンソールで CSP 違反を確認する。公式: <https://sveltiacms.app/en/docs/security/csp>
+
 ## 更新
 
 - CMS 本体: `public/admin/index.html` のバージョン番号を書き換え、PR のプレビューで `/admin/` が開くことを確認する。
