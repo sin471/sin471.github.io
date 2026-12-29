@@ -5,8 +5,8 @@ backend:
   repo: sin471/sin471.github.io
   branch: main
   auth_type: additions
-  # TODO: Sveltia CMS Additions の Worker URL に置き換える（docs/cms.md）
-  base_url: https://sveltia-cms-additions.example.workers.dev
+  # Sveltia CMS Additions の Worker URL
+  base_url: https://sveltia-cms-additions.sin471.workers.dev
   squash_merges: true
   preview_context: Vercel
 
